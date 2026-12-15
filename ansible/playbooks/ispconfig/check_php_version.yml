@@ -1,0 +1,137 @@
+# playbooks/ispconfig/check_php_version.yml
+---
+- name: Export PHP-FPM version per ISPConfig website into one CSV per host
+  hosts: servers
+  gather_facts: false
+  become: true
+
+  vars:
+    export_base: "{{ lookup('env','HOME') }}/ansible-lab/export/php_version"
+    clients_root: "/var/www/clients"
+    web_dir_regex: "^/var/www/clients/client[^/]+/web[^/]+/web$"
+    php_root: "/etc/php"
+    date_stamp: "{{ lookup('pipe', 'date +%F') }}"
+    out_csv: "{{ export_base }}/{{ inventory_hostname }}.csv"
+
+  tasks:
+    # 1) Discover website roots
+    - name: Find directories up to depth 5 under {{ clients_root }}
+      ansible.builtin.find:
+        paths: "{{ clients_root }}"
+        file_type: directory
+        recurse: true
+        depth: 5
+      register: found_dirs
+
+    - name: Filter only website roots (…/clientX/webY/web)
+      ansible.builtin.set_fact:
+        web_dirs: >-
+          {{
+            found_dirs.files
+            | selectattr('path', 'match', web_dir_regex)
+            | map(attribute='path')
+            | list
+          }}
+
+    - name: Fail if no website roots are found
+      ansible.builtin.fail:
+        msg: "No website roots matched {{ web_dir_regex }} under {{ clients_root }}"
+      when: web_dirs | length == 0
+
+    # 2) Build sites list [{path, web_id, name}]
+    - name: Build sites list from discovered web roots
+      ansible.builtin.set_fact:
+        sites: "{{ sites | default([]) + [ {
+          'path': item,
+          'web_id': (item | regex_replace('^.*/(web[0-9]+)/web$', '\\1')),
+          'name': (item | regex_replace('.*/(client[^/]+)/([^/]+)/web$', '\\1_\\2')) } ] }}"
+      loop: "{{ web_dirs }}"
+      loop_control:
+        label: "{{ item }}"
+
+    # 3) Find PHP-FPM pool files for ISPConfig websites across all installed PHP versions
+    #    (ISPConfig names each site's pool file after its website id, e.g. /etc/php/8.1/fpm/pool.d/web5.conf)
+    - name: Find PHP-FPM pool files under {{ php_root }}
+      ansible.builtin.find:
+        paths: "{{ php_root }}"
+        recurse: true
+        patterns: "web*.conf"
+        file_type: file
+      register: php_pool_files
+      failed_when: false
+
+    # 4) Map web_id -> php_version from the pool file paths
+    - name: Initialize PHP version map
+      ansible.builtin.set_fact:
+        php_version_map: {}
+
+    - name: Populate PHP version map from pool files
+      ansible.builtin.set_fact:
+        php_version_map: "{{ php_version_map | combine({
+          (item.path | regex_replace('^.*/(web[0-9]+)\\.conf$', '\\1')):
+          (item.path | regex_replace('^.*/php/([0-9]+\\.[0-9]+)/fpm/pool\\.d/.*$', '\\1'))
+          }) }}"
+      loop: "{{ php_pool_files.files | default([]) }}"
+      loop_control:
+        label: "{{ item.path }}"
+
+    # 5) Resolve PHP version per site
+    - name: Resolve PHP version for each site
+      ansible.builtin.set_fact:
+        sites_with_php: "{{ sites_with_php | default([]) + [ item | combine({'php_version': php_version_map[item.web_id] | default('unknown', true) }) ] }}"
+      loop: "{{ sites }}"
+      loop_control:
+        label: "{{ item.name }}"
+
+    # 6) Ensure base export folder exists on controller
+    - name: Ensure base export folder exists on controller
+      ansible.builtin.file:
+        path: "{{ export_base }}"
+        state: directory
+        mode: "0755"
+      delegate_to: localhost
+      become: false
+
+    # 7) Build CSV content with real newlines (render directly)
+    - name: Prepare CSV string with header and rows
+      ansible.builtin.set_fact:
+        csv_content: |-
+          host,site,web_id,path,php_version,date
+          {% for s in sites_with_php %}
+          {{ inventory_hostname }},{{ s.name }},{{ s.web_id }},{{ s.path }},{{ s.php_version }},{{ date_stamp }}
+          {% endfor %}
+
+    # 8) Write one CSV file per host to controller (overwrite each run)
+    - name: Write aggregated CSV to controller
+      ansible.builtin.copy:
+        content: "{{ csv_content }}"
+        dest: "{{ out_csv }}"
+        mode: "0644"
+      delegate_to: localhost
+      become: false
+
+    # 9) Optional: write a log listing sites with unresolved PHP version
+    - name: Write log for sites with unknown PHP version
+      ansible.builtin.copy:
+        content: |-
+          Date: {{ date_stamp }}
+          Host: {{ inventory_hostname }}
+          {% for s in sites_with_php if s.php_version == 'unknown' %}
+          ---
+          Site: {{ s.name }}
+          Path: {{ s.path }}
+          Web ID: {{ s.web_id }}
+          {% endfor %}
+        dest: "{{ export_base }}/{{ inventory_hostname }}.UNKNOWN-{{ date_stamp }}.log"
+        mode: "0644"
+      when: (sites_with_php | selectattr('php_version','equalto','unknown') | list | length) > 0
+      delegate_to: localhost
+      become: false
+
+    # 10) Summary
+    - name: Summary
+      ansible.builtin.debug:
+        msg: |-
+          Wrote: {{ out_csv }}
+          Sites resolved: {{ (sites_with_php | rejectattr('php_version','equalto','unknown') | list | length) }}
+          Sites unknown: {{ (sites_with_php | selectattr('php_version','equalto','unknown') | list | length) }}

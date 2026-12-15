@@ -1,0 +1,65 @@
+<svg width="1280" height="400" viewBox="0 0 1280 400" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#2C001E"/>
+      <stop offset="60%" stop-color="#5E2750"/>
+      <stop offset="100%" stop-color="#77216F"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#E95420"/>
+      <stop offset="100%" stop-color="#F7A072"/>
+    </linearGradient>
+    <pattern id="dots" width="28" height="28" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.4" fill="#FFFFFF" opacity="0.08"/>
+    </pattern>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="130%">
+      <feDropShadow dx="0" dy="12" stdDeviation="14" flood-color="#000000" flood-opacity="0.45"/>
+    </filter>
+  </defs>
+
+  <!-- Background -->
+  <rect width="1280" height="400" fill="url(#bg)"/>
+  <rect width="1280" height="400" fill="url(#dots)"/>
+  <circle cx="1180" cy="-20" r="180" fill="#E95420" opacity="0.10"/>
+  <circle cx="60" cy="420" r="160" fill="#E95420" opacity="0.08"/>
+  <rect x="0" y="392" width="1280" height="8" fill="url(#accent)"/>
+
+  <!-- Left: title -->
+  <text x="80" y="118" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace" font-size="20" fill="#F7A072">~/ansible $</text>
+  <text x="80" y="185" font-family="Ubuntu, Helvetica, Arial, sans-serif" font-size="56" font-weight="700" fill="#FFFFFF">Ansible Shell Script</text>
+  <text x="80" y="230" font-family="Ubuntu, Helvetica, Arial, sans-serif" font-size="22" fill="#F3D9E8">Agentless playbooks for Ubuntu and WordPress automation</text>
+
+  <!-- Left: tags -->
+  <g font-family="DejaVu Sans Mono, Consolas, Menlo, monospace" font-size="16" font-weight="700" text-anchor="middle">
+    <rect x="80" y="262" width="92" height="34" rx="17" fill="#E95420"/>
+    <text x="126" y="284" fill="#FFFFFF">Linux</text>
+    <rect x="184" y="262" width="104" height="34" rx="17" fill="none" stroke="#E95420" stroke-width="2"/>
+    <text x="236" y="284" fill="#FFFFFF">Ubuntu</text>
+    <rect x="300" y="262" width="92" height="34" rx="17" fill="none" stroke="#E95420" stroke-width="2"/>
+    <text x="346" y="284" fill="#FFFFFF">Shell</text>
+    <rect x="404" y="262" width="112" height="34" rx="17" fill="none" stroke="#E95420" stroke-width="2"/>
+    <text x="460" y="284" fill="#FFFFFF">Ansible</text>
+  </g>
+
+  <!-- Right: terminal window -->
+  <g filter="url(#shadow)">
+    <rect x="700" y="56" width="510" height="290" rx="12" fill="#300A24"/>
+    <path d="M712 56 h486 a12 12 0 0 1 12 12 v24 h-510 v-24 a12 12 0 0 1 12 -12 z" fill="#3E1035"/>
+  </g>
+  <circle cx="724" cy="74" r="7" fill="#E95420"/>
+  <circle cx="746" cy="74" r="7" fill="#7D6B76"/>
+  <circle cx="768" cy="74" r="7" fill="#7D6B76"/>
+  <text x="955" y="79" font-family="Ubuntu, Helvetica, Arial, sans-serif" font-size="14" fill="#C9AFC1" text-anchor="middle">admin@ubuntu: ~/ansible</text>
+
+  <g font-family="DejaVu Sans Mono, Consolas, Menlo, monospace" font-size="15" xml:space="preserve">
+    <text x="720" y="124"><tspan fill="#8AE234">admin@ubuntu</tspan><tspan fill="#FFFFFF">:</tspan><tspan fill="#729FCF">~/ansible</tspan><tspan fill="#FFFFFF">$ ansible-playbook base.yml</tspan></text>
+    <text x="720" y="154" fill="#FFFFFF">PLAY [servers] *********************</text>
+    <text x="720" y="180" fill="#FFFFFF">TASK [ubuntu : packages] ***********</text>
+    <text x="720" y="206" fill="#8AE234">ok: [web-01]</text>
+    <text x="720" y="232" fill="#FCE94F">changed: [web-02]</text>
+    <text x="720" y="262" fill="#FFFFFF">PLAY RECAP *************************</text>
+    <text x="720" y="288"><tspan fill="#FFFFFF">web-01 : </tspan><tspan fill="#8AE234">ok=12</tspan><tspan fill="#FCE94F"> changed=3</tspan><tspan fill="#EF2929"> failed=0</tspan></text>
+    <text x="720" y="322"><tspan fill="#8AE234">admin@ubuntu</tspan><tspan fill="#FFFFFF">:</tspan><tspan fill="#729FCF">~/ansible</tspan><tspan fill="#FFFFFF">$ </tspan></text>
+  </g>
+  <rect x="938" y="309" width="10" height="17" fill="#E95420"/>
+</svg>

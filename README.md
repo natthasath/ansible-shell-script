@@ -6,6 +6,8 @@ Ansible is an open-source IT automation engine that installs nothing on targets.
 ![license](https://img.shields.io/github/license/natthasath/ansible-shell-script)
 ![last-commit](https://img.shields.io/github/last-commit/natthasath/ansible-shell-script)
 
+![banner](./images/banner.svg)
+
 ### ✨ Features
 
 - Baseline package provisioning for Ubuntu hosts
